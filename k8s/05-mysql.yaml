@@ -1,0 +1,75 @@
+# Task 1 + 2: MySQL Deployment "mydb1" and its internal Service
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mydb1
+  namespace: cep-project1
+  labels:
+    app: mydb1
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: mydb1
+  template:
+    metadata:
+      labels:
+        app: mydb1
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.0
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: mysql-root-password
+            - name: MYSQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: mysql-password
+            - name: MYSQL_DATABASE
+              valueFrom:
+                configMapKeyRef:
+                  name: wp-config
+                  key: MYSQL_DATABASE
+            - name: MYSQL_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: wp-config
+                  key: MYSQL_USER
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          volumeMounts:
+            - name: mysql-data
+              mountPath: /var/lib/mysql
+      volumes:
+        - name: mysql-data
+          persistentVolumeClaim:
+            claimName: mysql-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mydb1
+  namespace: cep-project1
+  labels:
+    app: mydb1
+spec:
+  type: ClusterIP
+  selector:
+    app: mydb1
+  ports:
+    - port: 3306
+      targetPort: 3306

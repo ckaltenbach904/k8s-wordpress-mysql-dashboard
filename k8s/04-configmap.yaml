@@ -1,0 +1,12 @@
+# Task 8: non-sensitive settings for MySQL and WordPress
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: wp-config
+  namespace: cep-project1
+data:
+  MYSQL_DATABASE: wordpress
+  MYSQL_USER: wpuser
+  WORDPRESS_DB_HOST: mydb1
+  WORDPRESS_DB_NAME: wordpress
+  WORDPRESS_DB_USER: wpuser

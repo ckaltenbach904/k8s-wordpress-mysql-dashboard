@@ -1,0 +1,6 @@
+# never commit secrets, tokens or cluster credentials
+secret.yaml
+*.token
+*.kubeconfig
+admin.conf
+.env

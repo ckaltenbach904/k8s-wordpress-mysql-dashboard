@@ -1,0 +1,39 @@
+# Task 6: PersistentVolumes backed by the NFS server (Task 4).
+# 127.0.0.1 = the NFS server runs on this same node (single-node lab).
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: mysql-pv
+  labels:
+    app: mydb1
+spec:
+  capacity:
+    storage: 2Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: nfs-manual
+  mountOptions:
+    - nfsvers=4.1
+  nfs:
+    server: 127.0.0.1
+    path: /srv/nfs/mysql
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: wp-pv
+  labels:
+    app: wp
+spec:
+  capacity:
+    storage: 2Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: nfs-manual
+  mountOptions:
+    - nfsvers=4.1
+  nfs:
+    server: 127.0.0.1
+    path: /srv/nfs/wordpress
